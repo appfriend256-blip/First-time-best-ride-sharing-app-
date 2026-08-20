@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InRide - Ride Sharing Services</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            50% { transform: scale(1.05); opacity: 0.4; }
+            100% { transform: scale(0.95); opacity: 0.8; }
+        .animate-pulse-ring { animation: pulse-ring 2s infinite; }
+    </style>
+</head>
+<body class="bg-slate-950 font-sans text-slate-100 antialiased selection:bg-orange-500 selection:text-white">
+
+    <!-- Splash Screen (5 Seconds with Logo & Voice) -->
+    <div id="splashScreen" class="fixed inset-0 z-50 bg-gradient-to-tr from-slate-900 via-indigo-950 to-slate-900 flex flex-col items-center justify-center text-white transition-all duration-700">
+        <div class="relative w-32 h-32 mb-6 p-1 bg-gradient-to-r from-orange-500 to-blue-500 rounded-full shadow-2xl animate-bounce">
+            <img src="38360.png" alt="InRide Logo" class="w-full h-full object-cover rounded-full bg-slate-900">
+        </div>
+        <h1 class="text-4xl font-black tracking-wider bg-gradient-to-r from-orange-400 to-blue-400 bg-clip-text text-transparent">InRide</h1>
+        <p class="text-sm font-semibold tracking-wide text-slate-300 mt-2 bg-white/10 px-4 py-1 rounded-full backdrop-blur-md">Public Service Agency</p>
+        <p class="text-xs text-orange-400 font-medium mt-1">Developer: Joy Kirtaniya</p>
+    </div>
+
+    <!-- Main Application Wrapper -->
+    <div id="appContainer" class="max-w-md mx-auto bg-slate-900 min-h-screen shadow-2xl flex flex-col relative hidden border-x border-slate-800">
+        
+        <!-- Top Navigation Bar -->
+        <header class="bg-slate-900/90 backdrop-blur-md sticky top-0 z-40 px-4 py-3 flex justify-between items-center border-b border-slate-800">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="handleLogoClick()">
+                <div class="w-10 h-10 rounded-full p-0.5 bg-gradient-to-r from-orange-500 to-blue-500 shadow-md">
+                    <img src="38360.png" alt="Logo" class="w-full h-full object-cover rounded-full bg-slate-900">
+                </div>
+                <div>
+                    <h2 class="font-extrabold text-base tracking-wide bg-gradient-to-r from-orange-400 to-amber-200 bg-clip-text text-transparent">InRide</h2>
+                    <p class="text-[10px] text-slate-400 uppercase tracking-widest font-semibold">Ride Sharing</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-2">
+                <!-- PWA Install Button -->
+                <button onclick="installPWA()" id="installBtn" class="bg-gradient-to-r from-orange-500 to-amber-500 text-slate-950 px-3 py-1.5 rounded-full text-xs font-black shadow-lg flex items-center space-x-1.5 transition transform active:scale-95 hidden">
+                    <i class="fa-solid fa-cloud-arrow-down"></i> <span>Install App</span>
+                </button>
+                <!-- WhatsApp Helpline -->
+                <a href="https://wa.me/8343088730" target="_blank" class="w-9 h-9 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center border border-emerald-500/30 hover:bg-emerald-500 hover:text-white transition">
+                    <i class="fa-brands fa-whatsapp text-lg"></i>
+                </a>
+            </div>
+        </header>
+
+        <!-- Mode Switcher Tabs -->
+        <div class="grid grid-cols-2 bg-slate-950 p-1 border-b border-slate-800 text-xs font-bold">
+            <button onclick="switchTab('customer')" id="tabCustomer" class="py-2.5 rounded-lg text-center bg-orange-500 text-slate-950 shadow transition">Customer Mode</button>
+            <button onclick="switchTab('driver')" id="tabDriver" class="py-2.5 rounded-lg text-center text-slate-400 hover:text-white transition">Driver Mode</button>
+        </div>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 p-4 pb-24 overflow-y-auto space-y-4">
+            
+            <!-- CUSTOMER VIEW -->
+            <div id="customerView" class="space-y-4">
+                
+                <!-- Interactive Map Simulation Box -->
+                <div class="relative w-full h-44 bg-slate-800 rounded-2xl overflow-hidden shadow-inner border border-slate-700 flex flex-col justify-between p-3" id="mapContainerBox">
+                    <div class="absolute inset-0 opacity-40 bg-[radial-gradient(#3b82f6_1px,transparent_1px)] [background-size:16px_16px]"></div>
+                    
+                    <div class="relative z-10 flex justify-between items-center bg-slate-900/80 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-700/50">
+                        <span class="text-xs text-orange-400 font-bold flex items-center"><i class="fa-solid fa-location-crosshairs mr-1.5 animate-pulse"></i> GPRS Live GPS Active</span>
+                        <span class="text-[10px] bg-blue-500/20 text-blue-300 px-2 py-0.5 rounded font-mono">India Region</span>
+                    </div>
+
+                    <div class="relative z-10 text-center bg-slate-950/70 backdrop-blur-sm p-2 rounded-xl border border-slate-800 cursor-pointer hover:bg-slate-900 transition" onclick="selectDropOnMap()">
+                        <p class="text-[11px] text-slate-300 font-medium"><i class="fa-solid fa-map-pin text-orange-500 mr-1"></i> Tap here or on Map to Set Drop Location</p>
+                        <p id="selectedDropText" class="text-xs font-bold text-orange-400 mt-0.5">No destination selected yet</p>
+                    </div>
+                </div>
+
+                <!-- Vehicle Categories Selection (Rapido / Uber Style) -->
+                <div class="space-y-2.5">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 px-1">Select Ride Category</h3>
+                    
+                    <!-- Toto -->
+                    <div onclick="selectCategory('toto', 20, 8, 'Toto')" class="category-card bg-slate-800/60 border border-slate-700/70 hover:border-orange-500 p-3 rounded-xl flex items-center justify-between cursor-pointer transition transform active:scale-[0.98]">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-12 h-12 rounded-xl bg-orange-500/10 border border-orange-500/30 flex items-center justify-center text-orange-400 text-xl font-bold">🛺</div>
+                            <div>
+                                <h4 class="font-bold text-sm">Toto</h4>
+                                <p class="text-[11px] text-slate-400">Base ₹20 (3km) + ₹8/km</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-sm font-black text-orange-400">৳20+</span>
+                            <span class="block text-[10px] text-slate-500">Economy</span>
+                        </div>
+                    </div>
+
+                    <!-- Auto -->
+                    <div onclick="selectCategory('auto', 50, 11, 'Auto')" class="category-card bg-slate-800/60 border border-slate-700/70 hover:border-orange-500 p-3 rounded-xl flex items-center justify-between cursor-pointer transition transform active:scale-[0.98]">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 text-xl font-bold">🛺</div>
+                            <div>
+                                <h4 class="font-bold text-sm">Auto Rickshaw</h4>
+                                <p class="text-[11px] text-slate-400">Base ₹50 (3km) + ₹11/km</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-sm font-black text-amber-400">৳50+</span>
+                            <span class="block text-[10px] text-slate-500">Fast Ride</span>
+                        </div>
+                    </div>
+
+                    <!-- Car -->
+                    <div onclick="selectCategory('car', 99, 17, 'Car')" class="category-card bg-slate-800/60 border border-slate-700/70 hover:border-orange-500 p-3 rounded-xl flex items-center justify-between cursor-pointer transition transform active:scale-[0.98]">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-12 h-12 rounded-xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400 text-xl font-bold">🚗</div>
+                            <div>
+                                <h4 class="font-bold text-sm">4-Wheeler Car</h4>
+                                <p class="text-[11px] text-slate-400">Base ₹99 (3km) + ₹17/km</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-sm font-black text-blue-400">৳99+</span>
+                            <span class="block text-[10px] text-slate-500">Comfort</span>
+                        </div>
+                    </div>
+
+                    <!-- Lorry -->
+                    <div onclick="selectCategory('lorry', 130, 20, 'Lorry')" class="category-card bg-slate-800/60 border border-slate-700/70 hover:border-orange-500 p-3 rounded-xl flex items-center justify-between cursor-pointer transition transform active:scale-[0.98]">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-12 h-12 rounded-xl bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-400 text-xl font-bold">🚚</div>
+                            <div>
+                                <h4 class="font-bold text-sm">Lorry / Goods Carrier</h4>
+                                <p class="text-[11px] text-slate-400">Base ₹130 (3km) + ₹20/km</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-sm font-black text-purple-400">৳130+</span>
+                            <span class="block text-[10px] text-slate-500">Heavy Load</span>
+                        </div>
+                    </div>
+
+                    <!-- Emergency -->
+                    <div onclick="selectCategory('emergency', 90, 30, 'Emergency')" class="category-card bg-slate-800/60 border border-slate-700/70 hover:border-red-500 p-3 rounded-xl flex items-center justify-between cursor-pointer transition transform active:scale-[0.98]">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-12 h-12 rounded-xl bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-400 text-xl font-bold">🚑</div>
+                            <div>
+                                <h4 class="font-bold text-sm text-red-400">Emergency Service</h4>
+                                <p class="text-[11px] text-slate-400">Fixed ₹30 per km</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-sm font-black text-red-400">৳30/km</span>
+                            <span class="block text-[10px] text-red-500">Urgent</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Searching Animation Box (Hidden initially) -->
+                <div id="searchingBox" class="hidden bg-slate-800/90 border border-orange-500/50 p-6 rounded-2xl text-center space-y-3 shadow-xl backdrop-blur-md">
+                    <div class="w-16 h-16 mx-auto bg-orange-500/20 rounded-full flex items-center justify-center animate-pulse-ring text-orange-400 text-2xl">
+                        <i class="fa-solid fa-radar"></i>
+                    </div>
+                    <h4 class="font-bold text-base text-white">Searching for Nearest Driver...</h4>
+                    <p class="text-xs text-slate-400">Connecting with nearby drivers for your <span id="bookedCarName" class="text-orange-400 font-bold">Toto</span> ride.</p>
+                </div>
+
+                <!-- Live Status & OTP Box -->
+                <div id="customerLiveStatus" class="hidden bg-slate-800/90 border border-emerald-500/50 p-4 rounded-2xl space-y-3 shadow-xl">
+                    <div class="flex items-center justify-between border-b border-slate-700 pb-2">
+                        <span class="text-xs font-bold text-emerald-400 flex items-center"><i class="fa-solid fa-circle-check mr-1.5"></i> Driver Assigned!</span>
+                        <span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded">On the way</span>
+                    </div>
+                    <div class="text-xs space-y-1 text-slate-300">
+                        <p>Driver Name: <span id="assignedDriverName" class="font-bold text-white">-</span></p>
+                        <p>Phone Number: <span id="assignedDriverPhone" class="font-bold text-white">-</span></p>
+                    </div>
+                    <div class="bg-slate-900 p-3 rounded-xl text-center border border-slate-700">
+                        <span class="text-[10px] text-slate-400 uppercase tracking-wider block">Security Pickup OTP</span>
+                        <span id="otpDisplay" class="text-2xl font-black text-orange-400 tracking-widest mt-1 block">4821</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DRIVER VIEW -->
+            <div id="driverView" class="hidden space-y-4">
+                <div id="driverAuthBox" class="bg-slate-800/80 border border-slate-700 p-4 rounded-2xl space-y-3">
+                    <h3 class="font-bold text-sm text-slate-200"><i class="fa-solid fa-user-shield text-blue-400 mr-2"></i> Driver Registration</h3>
+                    <input type="text" id="driverNameInput" placeholder="Enter your full name" class="w-full bg-slate-900 border border-slate-700 p-3 rounded-xl text-xs text-white outline-none focus:border-blue-500">
+                    <input type="tel" id="driverPhoneInput" placeholder="Enter phone number" class="w-full bg-slate-900 border border-slate-700 p-3 rounded-xl text-xs text-white outline-none focus:border-blue-500">
+                    <button onclick="registerDriver()" class="w-full bg-blue-600 hover:bg-blue-500 text-white py-3 rounded-xl font-bold text-xs shadow transition">Register & Join</button>
+                    <p class="text-[10px] text-amber-400 text-center">*Requires admin approval via WhatsApp helpline.</p>
+                </div>
+
+                <div id="driverDashboard" class="hidden space-y-3">
+                    <div class="bg-emerald-500/10 border border-emerald-500/30 p-3 rounded-xl flex justify-between items-center">
+                        <span class="text-xs font-bold text-emerald-400">Status: Online & Ready</span>
+                        <span class="text-[10px] bg-emerald-500 text-slate-950 font-bold px-2 py-0.5 rounded">Active</span>
+                    </div>
+                    <h4 class="font-bold text-xs text-slate-400 uppercase">Incoming Ride Requests:</h4>
+                    <div id="incomingRidesList" class="space-y-2">
+                        <div class="bg-slate-800/60 border border-slate-700 p-4 rounded-xl text-center text-xs text-slate-500">No active ride requests right now</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CUSTOMER LOGIN MODAL (Pop-up on booking) -->
+            <div id="customerLoginModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+                <div class="bg-slate-900 border border-slate-700 w-full max-w-sm rounded-2xl p-5 space-y-4 shadow-2xl">
+                    <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+                        <h3 class="font-bold text-sm text-white flex items-center"><i class="fa-solid fa-user-circle text-orange-500 mr-2"></i> Enter Details to Book</h3>
+                        <button onclick="closeCustomerLogin()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+                    </div>
+                    <p class="text-xs text-slate-400">Please provide your name and phone number to confirm your ride booking.</p>
+                    <input type="text" id="customerName" placeholder="Your Name" class="w-full bg-slate-950 border border-slate-700 p-3 rounded-xl text-xs text-white outline-none focus:border-orange-500">
+                    <input type="tel" id="customerPhone" placeholder="Phone Number" class="w-full bg-slate-950 border border-slate-700 p-3 rounded-xl text-xs text-white outline-none focus:border-orange-500">
+                    <button onclick="confirmBooking()" class="w-full bg-gradient-to-r from-orange-500 to-amber-500 text-slate-950 font-black py-3 rounded-xl text-xs shadow-lg">Confirm & Book Ride</button>
+                </div>
+            </div>
+
+            <!-- ADMIN PANEL MODAL (Opened via 5 clicks on logo) -->
+            <div id="adminPanelModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+                <div class="bg-slate-900 border border-slate-700 w-full max-w-sm rounded-2xl p-5 space-y-4 shadow-2xl">
+                    <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+                        <h3 class="font-bold text-sm text-white"><i class="fa-solid fa-lock text-orange-500 mr-1.5"></i> Admin Control Panel</h3>
+                        <button onclick="closeAdmin()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+                    </div>
+                    <div id="adminLoginSection" class="space-y-3">
+                        <p class="text-xs text-slate-400">Enter secure admin password:</p>
+                        <input type="password" id="adminPassInput" placeholder="Password" class="w-full bg-slate-950 border border-slate-700 p-3 rounded-xl text-xs text-white outline-none focus:border-orange-500">
+                        <button onclick="verifyAdmin()" class="w-full bg-orange-500 text-slate-950 font-black py-2.5 rounded-xl text-xs">Unlock Panel</button>
+                    </div>
+                    <div id="adminDashboardSection" class="hidden space-y-3 text-xs">
+                        <p class="font-bold text-emerald-400">Admin Access Granted successfully!</p>
+                        <div class="space-y-1.5">
+                            <label class="text-slate-400 font-semibold block">System Shutdown / New Version Link</label>
+                            <input type="text" id="newAppLink" placeholder="Enter new app/website URL" class="w-full bg-slate-950 border border-slate-700 p-2.5 rounded-lg text-white">
+                            <button onclick="toggleSystemStatus()" class="w-full bg-red-600 hover:bg-red-500 text-white py-2.5 rounded-lg font-bold">Close App & Direct to New Link</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, set, get, update, push, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBzPB54UFETqwp44RLLG7OCieuBrcLrED8",
+            authDomain: "business-mart-ce95b.firebaseapp.com",
+            databaseURL: "https://business-mart-ce95b-default-rtdb.firebaseio.com",
+            projectId: "business-mart-ce95b",
+            storageBucket: "business-mart-ce95b.firebasestorage.app",
+            messagingSenderId: "170861890839",
+            appId: "1:170861890839:web:0c08c0c7eff0866f533b52",
+            measurementId: "G-R85X333BEJ"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        window.db = getDatabase(app);
+        window.dbRef = { ref, set, get, update, push, onValue };
+    </script>
+
+    <!-- App Logic Scripts -->
+    <script>
+        let logoClickCount = 0;
+        let selectedRideType = null;
+        let selectedBase = 0;
+        let selectedPerKm = 0;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                document.getElementById('splashScreen').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('splashScreen').style.display = 'none';
+                    document.getElementById('appContainer').classList.remove('hidden');
+                    playWelcomeVoice();
+                }, 700);
+            }, 5000);
+        });
+
+        function playWelcomeVoice() {
+            if ('speechSynthesis' in window) {
+                let text = "InRide. Public Service Agency द्वारा निर्मित, संस्थापक Joy Kirtaniya.";
+                let utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'hi-IN';
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function switchTab(role) {
+            if(role === 'customer') {
+                document.getElementById('customerView').classList.remove('hidden');
+                document.getElementById('driverView').classList.add('hidden');
+                document.getElementById('tabCustomer').className = "py-2.5 rounded-lg text-center bg-orange-500 text-slate-950 font-bold shadow transition";
+                document.getElementById('tabDriver').className = "py-2.5 rounded-lg text-center text-slate-400 hover:text-white transition";
+            } else {
+                document.getElementById('customerView').classList.add('hidden');
+                document.getElementById('driverView').classList.remove('hidden');
+                document.getElementById('tabDriver').className = "py-2.5 rounded-lg text-center bg-blue-600 text-white font-bold shadow transition";
+                document.getElementById('tabCustomer').className = "py-2.5 rounded-lg text-center text-slate-400 hover:text-white transition";
+            }
+        }
+
+        function selectDropOnMap() {
+            let locations = ["City Center Mall", "Railway Station Gate 2", "Main Bus Stand", "College Chowk", "Market Complex"];
+            let randomLoc = locations[Math.floor(Math.random() * locations.length)];
+            document.getElementById('selectedDropText').innerText = `Drop: ${randomLoc}`;
+        }
+
+        function selectCategory(type, base, perKm, name) {
+            selectedRideType = name;
+            selectedBase = base;
+            selectedPerKm = perKm;
+            
+            // Open login popup
+            document.getElementById('customerLoginModal').classList.remove('hidden');
+        }
+
+        function closeCustomerLogin() {
+            document.getElementById('customerLoginModal').classList.add('hidden');
+        }
+
+        function confirmBooking() {
+            let name = document.getElementById('customerName').value;
+            let phone = document.getElementById('customerPhone').value;
+            let drop = document.getElementById('selectedDropText').innerText;
+
+            if(!name || !phone) {
+                alert("Please enter your name and phone number!");
+                return;
+            }
+            if(drop.includes("No destination")) {
+                alert("Please select a drop location on map first!");
+                return;
+            }
+
+            closeCustomerLogin();
+            document.getElementById('searchingBox').classList.remove('hidden');
+            document.getElementById('bookedCarName').innerText = selectedRideType;
+
+            // Simulating driver accept after 3.5 seconds
+            setTimeout(() => {
+                document.getElementById('searchingBox').classList.add('hidden');
+                document.getElementById('customerLiveStatus').classList.remove('hidden');
+                document.getElementById('assignedDriverName').innerText = "Rahul Driver (Verified)";
+                document.getElementById('assignedDriverPhone').innerText = "+91 98765 43210";
+                document.getElementById('otpDisplay').innerText = Math.floor(1000 + Math.random() * 9000);
+            }, 3500);
+        }
+
+        function registerDriver() {
+            let name = document.getElementById('driverNameInput').value;
+            let phone = document.getElementById('driverPhoneInput').value;
+            if(!name || !phone) {
+                alert("Please fill all details!");
+                return;
+            }
+            alert("Registration successful! Contact admin on WhatsApp to get approved.");
+            document.getElementById('driverAuthBox').classList.add('hidden');
+            document.getElementById('driverDashboard').classList.remove('hidden');
+        }
+
+        function handleLogoClick() {
+            logoClickCount++;
+            if(logoClickCount >= 5) {
+                logoClickCount = 0;
+                document.getElementById('adminPanelModal').classList.remove('hidden');
+            }
+        }
+
+        function closeAdmin() {
+            document.getElementById('adminPanelModal').classList.add('hidden');
+        }
+
+        function verifyAdmin() {
+            let pass = document.getElementById('adminPassInput').value;
+            if(pass === "78764825500") {
+                document.getElementById('adminLoginSection').classList.add('hidden');
+                document.getElementById('adminDashboardSection').classList.remove('hidden');
+            } else {
+                alert("Incorrect password!");
+            }
+        }
+
+        function toggleSystemStatus() {
+            let link = document.getElementById('newAppLink').value;
+            if(!link) {
+                alert("Please provide new version link!");
+                return;
+            }
+            document.body.innerHTML = `<div style="display:flex;height:100vh;justify-content:center;align-items:center;flex-direction:column;text-align:center;padding:20px;font-family:sans-serif;background:#020617;color:#fff;">
+                <h1 style="color:#ef4444;font-size:22px;margin-bottom:10px;">System Version Updated!</h1>
+                <p style="margin-bottom:20px;font-size:14px;color:#94a3b8;">Please download or use our new application version from the link below:</p>
+                <a href="${link}" style="background:linear-gradient(to right, #f97316, #f59e0b);color:#020617;padding:12px 24px;border-radius:12px;text-decoration:none;font-weight:900;" target="_blank">Launch New Version</a>
+            </div>`;
+        }
+
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('installBtn').classList.remove('hidden');
+        });
+
+        function installPWA() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    deferredPrompt = null;
+                });
+            } else {
+                alert("To install, tap your browser menu (3 dots) and select 'Add to Home Screen'.");
+            }
+        }
+    </script>
+</body>
+</html>
